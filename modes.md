@@ -18,12 +18,14 @@ $loader->mode(Mode::REPLACE);
 | `Mode::APPEND` | Kept | Adds the new rows |
 | `Mode::REPLACE` | Deleted | Uses `DELETE`, so delete triggers fire |
 | `Mode::TRUNCATE` | Deleted | Uses `TRUNCATE`, which is faster but fails if an enabled foreign key references the table |
-| `Mode::INSERT` | **Deleted** | Currently behaves the same as `Mode::TRUNCATE` |
+| `Mode::INSERT` | Kept | Requires an empty table. The load fails if the table has rows |
 
 > [!WARNING]
-> `Mode::INSERT` empties the table before loading. This differs from SQL*Loader's own `INSERT` mode, which stops if the table contains rows. Use `Mode::APPEND` to keep existing data.
+> Before version 1.11.1, `Mode::INSERT` emptied the table before loading. If you relied on it to reload a table, use `Mode::TRUNCATE` instead.
 
-`REPLACE`, `TRUNCATE` and `INSERT` remove the existing rows before the new ones are loaded. If the load then fails, the old rows are not restored.
+When `Mode::INSERT` finds rows in the table, `execute` does not throw an exception. Check `successful` after the load. SQL*Loader reports the error `SQL*Loader-601`.
+
+`REPLACE` and `TRUNCATE` remove the existing rows before the new ones are loaded. If the load then fails, the old rows are not restored.
 
 <a name="safer-replacement"></a>
 ## Replace Data Safely

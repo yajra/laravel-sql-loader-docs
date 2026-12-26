@@ -26,7 +26,7 @@ The default timeout is 3,600 seconds. Pass another limit in seconds:
 $loader->execute(300);
 ```
 
-Laravel throws a `ProcessTimedOutException` when the limit is reached. Rows committed before then remain in the table. If the load runs in a queued job, give the job a longer timeout than the loader.
+A `ProcessTimedOutException` is thrown when the limit is reached. Rows committed before then remain in the table. If the load runs in a queued job, give the job a longer timeout than the loader.
 
 <a name="exit-codes"></a>
 ## Exit Codes
@@ -72,8 +72,16 @@ $loader->as('employees.ctl');
 
 With the default `local` disk, that creates `employees.ctl` and `employees.log` in the disk's root directory. Without `as`, each load gets a unique name. Do not share one name between loads that can run at the same time.
 
-> [!WARNING]
-> Avoid `logsTo` in version 1.11. It changes where `logs` looks, but does not tell SQL*Loader to write there, so `logs` returns "No log file available". Use `as` and `disk` to control the location.
+Use `logsTo` to write the log somewhere else:
+
+```php
+$loader->logsTo(storage_path('logs/employees.log'));
+```
+
+The directory must already exist, otherwise the load fails. If the file name has no extension, `.log` is added.
+
+> [!NOTE]
+> Before version 1.11.1, `logsTo` did not change where SQL*Loader wrote the log.
 
 <a name="cleanup"></a>
 ## Delete Files After a Load
@@ -87,9 +95,11 @@ $loader->logs(); // Still available on this instance
 ```
 
 > [!WARNING]
-> This also deletes your input files, whether or not the load succeeded. Use it only for temporary copies.
+> This also deletes your input files after a successful load. Use it only for temporary copies.
 
-Files matched by a wildcard are not deleted. Bad and discard files are deleted only if you passed their paths to `inFile`. No files are deleted if the process times out.
+The input, bad and discard files are kept unless the exit code is `0`, so you can correct rejected rows. Delete them yourself when you no longer need them. Before version 1.11.1, they were deleted even if the load failed.
+
+Files matched by a wildcard are not deleted. Bad and discard files are deleted only if you passed their paths to `inFile`. No files are deleted if `execute` throws an exception.
 
 <a name="debugging"></a>
 ## Inspect a Load
@@ -106,8 +116,10 @@ echo $loader->buildControlFile();
 echo $loader->debug();
 ```
 
+The database password is replaced with `********`. It is also hidden in exceptions from `execute` and in the `command` and `throw` methods of the process result. Before version 1.11.1, all of these contained the password.
+
 > [!WARNING]
-> The output of `debug` contains the database password. Do not send it to logs or show it to users.
+> Do not dump the process result object, for example with `dump` or `var_dump`. It still contains the original command with the password.
 
 <a name="testing"></a>
 ## Testing
@@ -121,7 +133,7 @@ Process::fake();
 
 // Run the code that loads the file.
 
-Process::assertRan(fn ($process) => str_contains($process->command, 'sqlldr'));
+Process::assertRan(fn ($process) => str_ends_with($process->command[0], 'sqlldr'));
 ```
 
-`withHeaders` still needs a database connection to read the table's columns.
+The command is an array of arguments. `withHeaders` still needs a database connection to read the table's columns.
