@@ -13,7 +13,7 @@ This page covers version 0.1. See [pkg.go.dev](https://pkg.go.dev/go.yajrabox.co
 ## Requirements
 
 - Go 1.27 or higher
-- Laravel for Go 0.5
+- Laravel for Go 0.5 or higher
 - [Oracle for Go](https://github.com/yajra/laravel-oracle-go), which supplies the database connection
 - Oracle Instant Client with the Tools package, which contains `sqlldr`. See [Install SQL*Loader](/docs/{{package}}/{{version}}/installation#install-sqlldr)
 
@@ -119,17 +119,21 @@ Chained methods keep the first error and return it from `Execute`. An error mean
 A nonzero exit code is a result, not an error. SQL*Loader exits with `2` when it rejects some rows and keeps the others, so always check `Successful`. See [Exit Codes](/docs/{{package}}/{{version}}/execution#exit-codes).
 
 ```go
-result, err := loader.Execute(ctx)
-if err != nil {
+if _, err := loader.Execute(ctx); err != nil {
     return err
 }
 if !loader.Successful() {
-    slog.WarnContext(ctx, "Rows were not loaded", "result", result, "logs", loader.Logs())
+    slog.WarnContext(ctx, "Rows were not loaded", "logs", loader.Logs())
 }
 ```
 
 > [!NOTE]
 > Logs can contain values from rejected rows. Take care where you store or display them.
+
+`Debug` and the errors from `Execute` hide the database password. It is still visible in the process list while a load runs.
+
+> [!WARNING]
+> The process result from `Execute` and `Result` does not hide the password. Do not log the result, its `Command` or the error from `EnsureSuccessful`.
 
 <a name="input-files"></a>
 ## Input Files
@@ -172,7 +176,7 @@ loader := sqlloader.Make().
 ```
 
 > [!WARNING]
-> `Append` is the default mode. `Insert`, `Replace` and `Truncate` all remove the existing rows first.
+> `Append` is the default mode. `Replace` and `Truncate` remove the existing rows first. `Insert` fails if the table has rows.
 
 <a name="tables"></a>
 ## Tables and Columns
@@ -206,9 +210,9 @@ Call `Connection`, `DateFormat`, `Constants` and `WithHeaders` before the `Into`
 | `DateFormat(format)` | Set the date format |
 | `Characterset(name)`, `Connection(name)`, `Disk(name)` | Override a setting for one load |
 | `As(name)` | Name the control file |
-| `LogsTo(path)` | Choose where the log is written |
+| `LogsTo(path)` | Choose where the log is written. The directory must exist |
 | `Timeout(duration)` | Limit the run. The default is one hour and `0` removes the limit |
-| `DeleteFilesAfterRun()` | Delete the generated files **and the input files** |
+| `DeleteFilesAfterRun()` | Delete the control file and log and, **if the load was successful, the input, bad and discard files** |
 | `Execute(ctx)` | Run the load |
 | `Result()`, `Successful()`, `Output()`, `ErrorOutput()`, `Logs()` | Inspect a finished load |
 | `ControlFile(ctx)`, `Debug(ctx)` | Inspect a load without running it |
@@ -218,9 +222,6 @@ Use `CreateCSV` to start a new file, `AppendCSV` to add rows to an existing one 
 <a name="differences"></a>
 ## Differences from PHP
 
-- `LogsTo` works. The path is passed to `sqlldr`.
-- With a wildcard, headers come from the first file that matches the pattern.
-- `sqlldr` runs without a shell, so passwords can contain characters such as `@` and `/`.
-- `Debug` and error messages hide the password. It is still visible in the process list while a load runs.
+- A missing `sqlldr` is always an error. In PHP it can be an exit code.
 - The connection's TNS alias or service name is used when it has one.
-- `Insert` empties the table, as it does in PHP.
+- The process result contains the database password. PHP hides it in `command()` and in the exception from `throw()`.
