@@ -42,7 +42,7 @@ The command does not run through a shell, so the value cannot contain arguments 
 exec docker exec oracle sqlldr "$@"
 ```
 
-The control, data and log files must have the same paths inside the container.
+The container must share the directories that hold the control, data and log files, for example through [bind mounts](https://docs.docker.com/engine/storage/bind-mounts/), and mount them at the same paths as on the host.
 
 <a name="disk"></a>
 ### Control File Disk
