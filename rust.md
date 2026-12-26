@@ -127,7 +127,10 @@ if !load.successful() {
 > [!NOTE]
 > Logs can contain values from rejected rows. Take care where you store or display them.
 
-`debug` and error messages hide the database password. It is still visible in the process list while a load runs.
+`debug` and the errors from `execute` hide the database password. It is still visible in the process list while a load runs.
+
+> [!WARNING]
+> The process result from `execute` and `result` does not hide the password. Do not log the result, its `command()` or the error from `ensure_successful`.
 
 <a name="input-files"></a>
 ## Input Files
@@ -222,4 +225,4 @@ Use `CsvFile::create` to start a new file, `CsvFile::append_to` to add rows to a
 
 - A missing `sqlldr` is always an error. In PHP it can be an exit code.
 - The connection's TNS alias or service name is used when it has one.
-- The process result contains the database password in `command()`, in its debug output and in the error from `ensure_successful`, so do not log them. PHP hides it in `command()` and in the exception from `throw()`.
+- The process result contains the database password. PHP hides it in `command()` and in the exception from `throw()`.

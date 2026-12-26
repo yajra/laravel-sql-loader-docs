@@ -119,19 +119,21 @@ Chained methods keep the first error and return it from `Execute`. An error mean
 A nonzero exit code is a result, not an error. SQL*Loader exits with `2` when it rejects some rows and keeps the others, so always check `Successful`. See [Exit Codes](/docs/{{package}}/{{version}}/execution#exit-codes).
 
 ```go
-result, err := loader.Execute(ctx)
-if err != nil {
+if _, err := loader.Execute(ctx); err != nil {
     return err
 }
 if !loader.Successful() {
-    slog.WarnContext(ctx, "Rows were not loaded", "result", result, "logs", loader.Logs())
+    slog.WarnContext(ctx, "Rows were not loaded", "logs", loader.Logs())
 }
 ```
 
 > [!NOTE]
 > Logs can contain values from rejected rows. Take care where you store or display them.
 
-`Debug` and error messages hide the database password. It is still visible in the process list while a load runs.
+`Debug` and the errors from `Execute` hide the database password. It is still visible in the process list while a load runs.
+
+> [!WARNING]
+> The process result from `Execute` and `Result` does not hide the password. Do not log the result, its `Command` or the error from `EnsureSuccessful`.
 
 <a name="input-files"></a>
 ## Input Files
@@ -222,3 +224,4 @@ Use `CreateCSV` to start a new file, `AppendCSV` to add rows to an existing one 
 
 - A missing `sqlldr` is always an error. In PHP it can be an exit code.
 - The connection's TNS alias or service name is used when it has one.
+- The process result contains the database password. PHP hides it in `command()` and in the exception from `throw()`.
