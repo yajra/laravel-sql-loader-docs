@@ -25,5 +25,9 @@ description: "Laravel SQL Loader documentation index."
     - [Execution and Results](/docs/{{package}}/{{version}}/execution)
     - [Troubleshooting](/docs/{{package}}/{{version}}/troubleshooting)
 
+- ## Other Languages
+    - [Laravel for Go](/docs/{{package}}/{{version}}/go)
+    - [Laravel for Rust](/docs/{{package}}/{{version}}/rust)
+
 - ## Reference
     - [Available Methods](/docs/{{package}}/{{version}}/methods)

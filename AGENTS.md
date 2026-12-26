@@ -54,6 +54,7 @@ description: "Brief description for SEO"
 ### Version Constraints
 - Use `^1.0` for laravel-sql-loader version constraints
 - The package does not follow Laravel's major version: 1.x supports Laravel 10 through 13
+- `go.md` and `rust.md` document yajra/laravel-sql-loader-go and yajra/laravel-sql-loader-rust. Check them against those repositories, not `src`
 - Keep `master` and `1.0` in sync until a new major version is released
 
 ### File Consistency

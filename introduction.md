@@ -37,6 +37,11 @@ The data file is read by the machine running PHP. It does not need to exist on t
 
 [Install the package](/docs/{{package}}/{{version}}/installation), then follow the [Quick Start](/docs/{{package}}/{{version}}/quick-start). Oracle's [SQL*Loader documentation](https://docs.oracle.com/en/database/oracle/oracle-database/23/sutil/oracle-sql-loader.html) covers the control file syntax in full.
 
+<a name="go-and-rust"></a>
+## Go and Rust
+
+These guides describe the PHP package. Separate packages are available for [Laravel for Go](/docs/{{package}}/{{version}}/go) and [Laravel for Rust](/docs/{{package}}/{{version}}/rust).
+
 <a name="credits"></a>
 ## Credits
 
