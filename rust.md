@@ -127,6 +127,8 @@ if !load.successful() {
 > [!NOTE]
 > Logs can contain values from rejected rows. Take care where you store or display them.
 
+`debug` and error messages hide the database password. It is still visible in the process list while a load runs.
+
 <a name="input-files"></a>
 ## Input Files
 
@@ -171,7 +173,7 @@ let mut load = loader
 ```
 
 > [!WARNING]
-> `Mode::Append` is the default. `Insert`, `Replace` and `Truncate` all remove the existing rows first.
+> `Mode::Append` is the default. `Replace` and `Truncate` remove the existing rows first. `Insert` fails if the table has rows.
 
 <a name="tables"></a>
 ## Tables and Columns
@@ -206,9 +208,9 @@ Call `connection`, `date_format`, `constants` and `with_headers` before the `int
 | `date_format(format)` | Set the date format |
 | `characterset(name)`, `connection(name)`, `disk(name)` | Override a setting for one load |
 | `control_file_name(name)` | Name the control file |
-| `logs_to(path)` | Choose where the log is written |
+| `logs_to(path)` | Choose where the log is written. The directory must exist |
 | `timeout(duration)`, `forever()` | Limit the run. The default is one hour |
-| `delete_files_after_run()` | Delete the generated files **and the input files** |
+| `delete_files_after_run()` | Delete the control file and log and, **if the load was successful, the input, bad and discard files** |
 | `execute()` | Run the load |
 | `result()`, `successful()`, `output()`, `error_output()`, `logs()` | Inspect a finished load |
 | `control_file()`, `debug()` | Inspect a load without running it |
@@ -218,9 +220,6 @@ Use `CsvFile::create` to start a new file, `CsvFile::append_to` to add rows to a
 <a name="differences"></a>
 ## Differences from PHP
 
-- `logs_to` works. The path is passed to `sqlldr`.
-- With a wildcard, headers come from the first file that matches the pattern.
-- `sqlldr` runs without a shell, so passwords can contain characters such as `@` and `/`.
-- `debug` and error messages hide the password. It is still visible in the process list while a load runs.
+- A missing `sqlldr` is always an error. In PHP it can be an exit code.
 - The connection's TNS alias or service name is used when it has one.
-- `Mode::Insert` empties the table, as it does in PHP.
+- The process result contains the database password in `command()`, in its debug output and in the error from `ensure_successful`. PHP hides it there. Do not log them.
