@@ -222,4 +222,4 @@ Use `CsvFile::create` to start a new file, `CsvFile::append_to` to add rows to a
 
 - A missing `sqlldr` is always an error. In PHP it can be an exit code.
 - The connection's TNS alias or service name is used when it has one.
-- The process result contains the database password in `command()`, in its debug output and in the error from `ensure_successful`. PHP hides it there. Do not log them.
+- The process result contains the database password in `command()`, in its debug output and in the error from `ensure_successful`, so do not log them. PHP hides it in `command()` and in the exception from `throw()`.
