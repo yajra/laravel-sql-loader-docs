@@ -35,6 +35,15 @@ Use the full path when you can. Web servers and queue workers often have a diffe
 SQL_LOADER_PATH=sqlldr
 ```
 
+The command does not run through a shell, so the value cannot contain arguments or environment variables. If you need them, for example to run `sqlldr` in a container, point the path to a wrapper script:
+
+```bash
+#!/bin/sh
+exec docker exec oracle sqlldr "$@"
+```
+
+The control, data and log files must have the same paths inside the container.
+
 <a name="disk"></a>
 ### Control File Disk
 

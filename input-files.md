@@ -39,7 +39,7 @@ $loader
     ->into('employees', ['name', 'dept_id']);
 ```
 
-The package does not check whether a wildcard matches any files. See [Headers with Several Files](/docs/{{package}}/{{version}}/csv-headers#several-files) before combining a wildcard with `withHeaders`.
+Unless you call `withHeaders`, the package does not check whether a wildcard matches any files. See [Headers with Several Files](/docs/{{package}}/{{version}}/csv-headers#several-files) before combining a wildcard with `withHeaders`.
 
 <a name="bad-and-discard-files"></a>
 ## Bad and Discard Files

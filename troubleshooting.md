@@ -18,6 +18,10 @@ dump($result->exitCode(), $loader->output(), $loader->errorOutput(), $loader->lo
 
 Set `SQL_LOADER_PATH` to the full path of `sqlldr`. If you cache your configuration, run `php artisan config:clear` afterward.
 
+The value must be only the path to the executable, because the command does not run through a shell. Use a [wrapper script](/docs/{{package}}/{{version}}/configuration#sqlldr-path) for anything else.
+
+Depending on your platform and PHP version, a missing command either throws an exception or returns exit code `126` or `127`.
+
 If the command exists but reports a missing library, check that the Instant Client Basic and Tools packages have the same version and share a directory. The user running PHP must be able to read both.
 
 <a name="connection-errors"></a>
@@ -27,7 +31,7 @@ If the command exists but reports a missing library, check that the Instant Clie
 
 - Check that `database` contains the Oracle service name. `service_name` and `tns` are not used.
 - Check that `host` is a single host name.
-- Check for special characters in the password. The username and password are placed in a shell command without quotes, so characters such as `$`, `&`, `;`, `@`, `/` and spaces can break it. Use a database account whose password avoids them.
+- Use version 1.11.1 or higher if the password contains special characters, such as `$`, `&`, `;`, `@`, `/` or spaces. Earlier versions did not quote it.
 
 <a name="rejected-rows"></a>
 ## Rows Are Rejected
@@ -60,7 +64,7 @@ $loader->characterset('WE8MSWIN1252');
 <a name="existing-rows-removed"></a>
 ## Existing Rows Were Removed
 
-`INSERT`, `REPLACE` and `TRUNCATE` all empty the table. Use `Mode::APPEND` to keep existing rows. See [Loading Modes](/docs/{{package}}/{{version}}/modes).
+`REPLACE` and `TRUNCATE` empty the table. So did `INSERT` before version 1.11.1. Use `Mode::APPEND` to keep existing rows. See [Loading Modes](/docs/{{package}}/{{version}}/modes).
 
 <a name="getting-help"></a>
 ## Getting Help

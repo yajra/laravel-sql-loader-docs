@@ -25,8 +25,8 @@ Create a loader with `SQLLoader::make()`. Methods in the first table return the 
 | `connection(string $connection)` | Set the database connection |
 | `disk(string $disk)` | Set the control file disk |
 | `as(string $controlFile)` | Set the control file name. `.ctl` is added if missing |
-| `logsTo(string $path)` | Set the path read by `logs`. See the [known limitation](/docs/{{package}}/{{version}}/execution#logs) |
-| `deleteFilesAfterRun(bool $delete = true)` | [Delete files](/docs/{{package}}/{{version}}/execution#cleanup), including the input, after a run |
+| `logsTo(string $path)` | Set the [log path](/docs/{{package}}/{{version}}/execution#logs) |
+| `deleteFilesAfterRun(bool $delete = true)` | [Delete files](/docs/{{package}}/{{version}}/execution#cleanup), including the input, after a successful load |
 
 <a name="run-and-inspect"></a>
 ## Run and Inspect
@@ -40,7 +40,7 @@ Create a loader with `SQLLoader::make()`. Methods in the first table return the 
 | `output()` | The command output |
 | `errorOutput()` | The command error output |
 | `buildControlFile()` | The control file contents |
-| `debug()` | The command, control file and output, including the password |
+| `debug()` | The command, control file and output, with the password hidden |
 | `getConnection()` | The connection name |
 | `getDisk()` | The control file disk |
 | `getSqlLoaderBinary()` | The configured `sqlldr` path |

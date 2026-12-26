@@ -17,7 +17,7 @@ The username and password are passed to `sqlldr` on the command line. Other user
 
 - Run loads on machines you control.
 - Use a database account limited to the tables it loads.
-- Never log or display the output of `debug`.
+- Do not display the output of `debug` to users. It hides the password, but it includes the username, the host and the control file. Before version 1.11.1, it also included the password.
 
 <a name="untrusted-input"></a>
 ## Handle Untrusted Input

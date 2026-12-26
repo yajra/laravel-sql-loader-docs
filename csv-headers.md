@@ -90,4 +90,4 @@ $loader
 ```
 
 > [!IMPORTANT]
-> With a wildcard, headers come from the first file by name in that directory and its subdirectories, even if the file does not match the pattern. Keep the matching files in a directory of their own.
+> With a wildcard, headers come from the first matching file by name. An `InvalidArgumentException` is thrown if no file matches. Before version 1.11.1, headers could come from a file that did not match the pattern.
