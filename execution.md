@@ -116,7 +116,10 @@ echo $loader->buildControlFile();
 echo $loader->debug();
 ```
 
-The database password is replaced with `********`. It is also hidden in the process result and in exceptions from `execute`. Before version 1.11.1, all of these contained the password.
+The database password is replaced with `********`. It is also hidden in exceptions from `execute` and in the `command` and `throw` methods of the process result. Before version 1.11.1, all of these contained the password.
+
+> [!WARNING]
+> Do not dump the process result object, for example with `dump` or `var_dump`. It still contains the original command with the password.
 
 <a name="testing"></a>
 ## Testing
